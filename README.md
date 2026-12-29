@@ -25,6 +25,10 @@
 
 <p align="left">
 <!-- PROJECTS:START -->
+  <a href="https://github.com/Aritnatic/Neuron"><img src="./assets/projects/neuron.svg" width="400" alt="Neuron" /></a>
+  <a href="https://github.com/Aritnatic/MyCampus"><img src="./assets/projects/mycampus.svg" width="400" alt="MyCampus" /></a>
+  <a href="https://github.com/Aritnatic/AI-Barber-Shop-Receptionist"><img src="./assets/projects/ai-barber-shop-receptionist.svg" width="400" alt="AI-Barber-Shop-Receptionist" /></a>
+  <a href="https://github.com/Aritnatic/Password-Generator"><img src="./assets/projects/password-generator.svg" width="400" alt="Password-Generator" /></a>
 <!-- PROJECTS:END -->
 </p>
 
