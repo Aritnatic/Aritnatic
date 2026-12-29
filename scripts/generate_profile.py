@@ -377,14 +377,23 @@ def compute_streaks(weeks: list[dict]) -> tuple[int, int]:
 
 
 def extract_metrics(user: dict) -> dict:
-    all_repos = [
-        r for r in (user["repositories"]["nodes"] or []) if not r.get("isArchived")
-    ]
+    # Show only the top 3 pinned repositories, ordered by highest stars then latest updated
     pinned_names = {
         n["name"].lower()
         for n in ((user.get("pinnedItems") or {}).get("nodes") or [])
         if n and n.get("name")
     }
+    pinned_repos = [
+        r for r in all_repos if r["name"].lower() in pinned_names
+    ]
+    sorted_projects = sorted(
+        pinned_repos,
+        key=lambda r: (
+            r.get("stargazerCount", 0),
+            r.get("pushedAt") or "",
+        ),
+        reverse=True,
+    )[:3]
 
     # Include all public repos; show the profile repo itself only if it has a description
     project_repos = [
