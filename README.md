@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="./assets/banner.svg" width="100%" alt="Aritra Jana pixel-art developer room" />
+  <a href="#-"><img src="./assets/banner.svg" width="100%" alt="Aritra Jana pixel-art developer room" /></a>
 </p>
 
 <p align="left">
@@ -12,15 +12,15 @@
 </p>
 
 <p align="center">
-  <img src="./assets/about.svg" width="100%" alt="About Aritra Jana" />
+  <a href="#-"><img src="./assets/about.svg" width="100%" alt="About Aritra Jana" /></a>
 </p>
 
 <p align="center">
-  <img src="./assets/stats.svg" width="100%" alt="GitHub statistics" />
+  <a href="#-"><img src="./assets/stats.svg" width="100%" alt="GitHub statistics" /></a>
 </p>
 
 <p align="center">
-  <img src="./assets/projects-header.svg" width="100%" alt="Featured Projects" />
+  <a href="#-"><img src="./assets/projects-header.svg" width="100%" alt="Featured Projects" /></a>
 </p>
 
 <p align="left">
@@ -33,7 +33,7 @@
 </p>
 
 <p align="center">
-  <img src="./assets/activity.svg" width="100%" alt="GitHub contribution activity" />
+  <a href="#-"><img src="./assets/activity.svg" width="100%" alt="GitHub contribution activity" /></a>
 </p>
 
 <p align="center">
