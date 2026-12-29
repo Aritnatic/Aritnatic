@@ -65,7 +65,7 @@ PIXEL_FONT = {
     "C": ["01111", "10000", "10000", "10000", "10000", "10000", "01111"],
     "D": ["11110", "10001", "10001", "10001", "10001", "10001", "11110"],
     "E": ["11111", "10000", "10000", "11110", "10000", "10000", "11111"],
-    "F": ["11111", "10000", "10000", "11110", "10000", "10000", "10000"],
+    "F": ["11111", "10000", "10000", "11110", "10000", "10000", "00000"],
     "G": ["01111", "10000", "10000", "10111", "10001", "10001", "01110"],
     "H": ["10001", "10001", "10001", "11111", "10001", "10001", "10001"],
     "I": ["11111", "00100", "00100", "00100", "00100", "00100", "11111"],
@@ -377,30 +377,15 @@ def compute_streaks(weeks: list[dict]) -> tuple[int, int]:
 
 
 def extract_metrics(user: dict) -> dict:
-    # Show only the top 3 pinned repositories, ordered by highest stars then latest updated
+    all_repos = [
+        r for r in (user["repositories"]["nodes"] or []) if not r.get("isArchived")
+    ]
     pinned_names = {
         n["name"].lower()
         for n in ((user.get("pinnedItems") or {}).get("nodes") or [])
         if n and n.get("name")
     }
-    pinned_repos = [
-        r for r in all_repos if r["name"].lower() in pinned_names
-    ]
-    sorted_projects = sorted(
-        pinned_repos,
-        key=lambda r: (
-            r.get("stargazerCount", 0),
-            r.get("pushedAt") or "",
-        ),
-        reverse=True,
-    )[:3]
 
-    # Include all public repos; show the profile repo itself only if it has a description
-    project_repos = [
-        r
-        for r in all_repos
-        if r["name"].lower() != USERNAME.lower() or (r.get("description") or "").strip()
-    ]
     non_profile_repos = [
         r for r in all_repos if r["name"].lower() != USERNAME.lower()
     ]
@@ -443,16 +428,18 @@ def extract_metrics(user: dict) -> dict:
     commits_list.sort(key=lambda c: c["date"], reverse=True)
     latest_commits = commits_list[:10]
 
-    # Pinned repos first, then highest stars, then most recently updated
+    # Show only the top 3 pinned repositories, ordered by highest stars then latest updated
+    pinned_repos = [
+        r for r in all_repos if r["name"].lower() in pinned_names
+    ]
     sorted_projects = sorted(
-        project_repos,
+        pinned_repos,
         key=lambda r: (
-            1 if r["name"].lower() in pinned_names else 0,
             r.get("stargazerCount", 0),
             r.get("pushedAt") or "",
         ),
         reverse=True,
-    )
+    )[:3]
 
     contrib = user["contributionsCollection"]
     calendar = contrib["contributionCalendar"]
@@ -596,7 +583,6 @@ def build_banner_svg(data: dict) -> str:
         dark = shade_hex(color, 0.65)
         light = shade_hex(color, 1.25)
 
-        # Give the last book on the first shelf a cozy slight lean if space allows
         lean = ""
         end_lean = ""
         if shelf_idx == 0 and idx == len(languages) - 1 and cursor_x + bw + 10 < shelf_configs[0]["max_x"]:
@@ -613,7 +599,6 @@ def build_banner_svg(data: dict) -> str:
         )
         cursor_x += bw + 3
 
-    # Wall clock set to current IST time
     ist_now = datetime.now(timezone(timedelta(hours=5, minutes=30)))
     hour_angle = math.radians(((ist_now.hour % 12) + ist_now.minute / 60.0) * 30 - 90)
     min_angle = math.radians(ist_now.minute * 6 - 90)
@@ -623,7 +608,6 @@ def build_banner_svg(data: dict) -> str:
     mx = cx + 15 * math.cos(min_angle)
     my = cy + 15 * math.sin(min_angle)
 
-    # Framed signboard sized around name
     name_w = measure_pixel_text(data["name"], pixel=3.4, gap=3.8)
     sign_w = max(260.0, min(410.0, name_w + 54.0))
     sign_x = 421.0 - sign_w / 2.0
@@ -723,12 +707,9 @@ def build_banner_svg(data: dict) -> str:
   </defs>
 
   <g clip-path="url(#room-clip)">
-    <!-- Striped Wallpaper -->
     <rect x="0" y="0" width="840" height="252" fill="url(#wall-stripes)"/>
-    <!-- Subtle vignette shading along top & edges -->
     <rect x="0" y="0" width="840" height="18" fill="#0b101b" fill-opacity="0.32"/>
 
-    <!-- Wooden Floorboards & Baseboard -->
     <rect x="0" y="252" width="840" height="68" fill="url(#floor-grad)"/>
     <rect x="0" y="246" width="840" height="7" fill="#68462c"/>
     <rect x="0" y="245" width="840" height="2" fill="#825a3c"/>
@@ -746,7 +727,6 @@ def build_banner_svg(data: dict) -> str:
     <line x1="440" y1="288" x2="440" y2="306" stroke="#281a10" stroke-width="2"/>
     <line x1="690" y1="288" x2="690" y2="306" stroke="#281a10" stroke-width="2"/>
 
-    <!-- Window (Left) -->
     <g id="window">
       <rect x="28" y="34" width="178" height="130" fill="#704c30" stroke="#0d1117" stroke-width="3"/>
       <rect x="36" y="42" width="162" height="114" fill="#18202c"/>
@@ -754,13 +734,11 @@ def build_banner_svg(data: dict) -> str:
       <rect x="120" y="46" width="74" height="50" fill="url(#sky-grad)"/>
       <rect x="40" y="102" width="74" height="50" fill="url(#sky-grad)"/>
       <rect x="120" y="102" width="74" height="50" fill="url(#sky-grad)"/>
-      <!-- Glowing pixel sun -->
       <circle cx="164" cy="68" r="26" fill="url(#sun-glow)"/>
       <rect x="154" y="58" width="20" height="20" fill="#f7cf4d"/>
       <rect x="150" y="62" width="28" height="12" fill="#f7cf4d"/>
       <rect x="158" y="54" width="12" height="28" fill="#f7cf4d"/>
       <rect x="156" y="60" width="16" height="16" fill="#ffea94"/>
-      <!-- Soft pixel clouds -->
       <g class="cloud-drift">
         <rect x="48" y="64" width="32" height="8" fill="#ffffff"/>
         <rect x="54" y="58" width="18" height="6" fill="#ffffff"/>
@@ -768,17 +746,14 @@ def build_banner_svg(data: dict) -> str:
         <rect x="54" y="122" width="24" height="7" fill="#ffffff" fill-opacity="0.9"/>
         <rect x="60" y="117" width="12" height="5" fill="#ffffff" fill-opacity="0.9"/>
       </g>
-      <!-- Wooden windowsill -->
       <rect x="18" y="164" width="198" height="11" fill="#825737" stroke="#0d1117" stroke-width="2"/>
       <rect x="20" y="166" width="194" height="3" fill="#9c6c46"/>
     </g>
 
-    <!-- Wooden Framed Signboard (Top-Center) -->
     <g id="signboard">
       <rect x="{sign_x - 8:.1f}" y="26" width="{sign_w + 16:.1f}" height="52" rx="3" fill="#7c5233" stroke="#0d1117" stroke-width="3"/>
       <rect x="{sign_x:.1f}" y="33" width="{sign_w:.1f}" height="38" fill="#f5e9cf" stroke="#2c1c10" stroke-width="2"/>
       <rect x="{sign_x + 2:.1f}" y="35" width="{sign_w - 4:.1f}" height="3" fill="#e7d5b1"/>
-      <!-- Corner pegs -->
       <rect x="{sign_x - 5:.1f}" y="29" width="4" height="4" fill="#c79b68"/>
       <rect x="{sign_x + sign_w + 1:.1f}" y="29" width="4" height="4" fill="#c79b68"/>
       <rect x="{sign_x - 5:.1f}" y="71" width="4" height="4" fill="#c79b68"/>
@@ -786,7 +761,6 @@ def build_banner_svg(data: dict) -> str:
       {signboard_pixels}
     </g>
 
-    <!-- Wall Clock (Top-Right) -->
     <g id="clock">
       <circle cx="{cx}" cy="{cy}" r="26" fill="#0d1117"/>
       <circle cx="{cx}" cy="{cy}" r="23" fill="#5e6a7d"/>
@@ -800,7 +774,6 @@ def build_banner_svg(data: dict) -> str:
       <circle cx="{cx}" cy="{cy}" r="2.2" fill="#1a202c"/>
     </g>
 
-    <!-- Bookshelves & Dynamic Language Books -->
     <g id="shelves">
       <rect x="634" y="134" width="172" height="10" fill="#7c5233" stroke="#0d1117" stroke-width="2"/>
       <rect x="636" y="136" width="168" height="2.5" fill="#9c6c46"/>
@@ -812,20 +785,16 @@ def build_banner_svg(data: dict) -> str:
       {"".join(books_svg)}
     </g>
 
-    <!-- Ambient Warm Lamp Glow -->
     <ellipse cx="282" cy="148" rx="95" ry="74" fill="url(#lamp-glow)"/>
 
-    <!-- Floor Shadows -->
     <ellipse cx="154" cy="268" rx="30" ry="6" fill="#1c110a" fill-opacity="0.55"/>
     <ellipse cx="418" cy="272" rx="180" ry="9" fill="#1c110a" fill-opacity="0.45"/>
     <ellipse cx="684" cy="269" rx="44" ry="6" fill="#1c110a" fill-opacity="0.55"/>
 
-    <!-- Bushy Potted Plant (Left) -->
     <g id="plant">
       <rect x="130" y="228" width="48" height="9" fill="#b8623d" stroke="#0d1117" stroke-width="2"/>
       <rect x="136" y="237" width="36" height="30" fill="#9c4f2e" stroke="#0d1117" stroke-width="2"/>
       <rect x="138" y="239" width="8" height="26" fill="#b8623d" fill-opacity="0.45"/>
-      <!-- Stems & Layered Pixel Leaves -->
       <rect x="151" y="182" width="5" height="46" fill="#237a36"/>
       <rect x="142" y="202" width="5" height="26" fill="#237a36"/>
       <rect x="160" y="198" width="5" height="30" fill="#237a36"/>
@@ -838,7 +807,6 @@ def build_banner_svg(data: dict) -> str:
       <rect x="142" y="166" width="18" height="10" rx="2" fill="#4ac26b"/>
     </g>
 
-    <!-- Desk Lamp (Left side of desk) -->
     <g id="lamp">
       <polygon points="274,126 290,126 312,192 252,192" fill="#ffd97d" fill-opacity="0.13"/>
       <rect x="279" y="124" width="6" height="64" fill="#636e7b" stroke="#0d1117" stroke-width="1.5"/>
@@ -847,11 +815,9 @@ def build_banner_svg(data: dict) -> str:
       <polygon points="272,103 292,103 297,121 267,121" fill="#ffeb99" fill-opacity="0.65"/>
     </g>
 
-    <!-- Monitor & Scrolling Commits -->
     <g id="monitor">
       <rect x="316" y="88" width="208" height="96" rx="3" fill="#3c4657" stroke="#0d1117" stroke-width="2.5"/>
       <rect x="322" y="94" width="196" height="84" fill="#0d1520"/>
-      <!-- Tiny status LED -->
       <rect x="506" y="98" width="4" height="4" fill="#3fb950"/>
       <text x="330" y="106" class="term-prompt">$ git log --oneline</text>
       <g clip-path="url(#monitor-clip)">
@@ -860,12 +826,10 @@ def build_banner_svg(data: dict) -> str:
         </g>
       </g>
       <rect class="cursor-blink" x="331" y="170" width="5" height="2.5" fill="#3fb950"/>
-      <!-- Monitor stand -->
       <rect x="410" y="184" width="20" height="6" fill="#2d3545" stroke="#0d1117" stroke-width="1.5"/>
       <rect x="382" y="188" width="76" height="5" fill="#4e596b" stroke="#0d1117" stroke-width="1.5"/>
     </g>
 
-    <!-- Chunky Wooden Desk -->
     <g id="desk">
       <rect x="236" y="192" width="356" height="14" fill="#7c5233" stroke="#0d1117" stroke-width="2"/>
       <rect x="238" y="194" width="352" height="3" fill="#9c6c46"/>
@@ -874,7 +838,6 @@ def build_banner_svg(data: dict) -> str:
       <rect x="263" y="206" width="302" height="5" fill="#2a1b10" fill-opacity="0.55"/>
     </g>
 
-    <!-- Coffee Mug with Animated Steam -->
     <g id="mug">
       <rect x="518" y="170" width="22" height="22" rx="1" fill="#e9e2d0" stroke="#0d1117" stroke-width="2"/>
       <rect x="520" y="178" width="18" height="5" fill="#9c6c46"/>
@@ -884,16 +847,12 @@ def build_banner_svg(data: dict) -> str:
       <rect class="steam-3" x="533" y="158" width="2" height="8" fill="#cbd5e1"/>
     </g>
 
-    <!-- Detailed Swivel Office Chair -->
     <g id="chair">
-      <!-- Backrest -->
       <rect x="436" y="166" width="44" height="54" rx="6" fill="#3a4454" stroke="#0d1117" stroke-width="2"/>
       <rect x="442" y="172" width="32" height="42" rx="3" fill="#4a5568"/>
-      <!-- Seat & Armrest -->
       <rect x="394" y="218" width="76" height="11" rx="3" fill="#323b4a" stroke="#0d1117" stroke-width="2"/>
       <rect x="406" y="204" width="26" height="5" rx="2" fill="#4a5568" stroke="#0d1117" stroke-width="1.5"/>
       <rect x="415" y="209" width="5" height="9" fill="#2d3545"/>
-      <!-- Stem & Wheeled Base -->
       <rect x="428" y="229" width="8" height="28" fill="#2a3140" stroke="#0d1117" stroke-width="1.5"/>
       <polygon points="432,253 402,265 402,270 462,270 462,265" fill="#3a4454" stroke="#0d1117" stroke-width="1.5"/>
       <circle cx="405" cy="272" r="4" fill="#1a202c"/>
@@ -901,30 +860,22 @@ def build_banner_svg(data: dict) -> str:
       <circle cx="459" cy="272" r="4" fill="#1a202c"/>
     </g>
 
-    <!-- Sleeping Curled Orange Tabby Cat -->
     <g id="cat">
-      <!-- Tail -->
       <rect class="cat-tail" x="634" y="254" width="24" height="7" rx="3" fill="#df8b3c" stroke="#0d1117" stroke-width="1.5"/>
-      <!-- Body -->
       <rect x="652" y="242" width="56" height="24" rx="8" fill="#ec9f4c" stroke="#0d1117" stroke-width="2"/>
-      <!-- Tabby stripes -->
       <rect x="668" y="244" width="5" height="9" fill="#c67028"/>
       <rect x="679" y="244" width="5" height="10" fill="#c67028"/>
       <rect x="690" y="244" width="5" height="8" fill="#c67028"/>
-      <!-- Cream belly & paws -->
       <rect x="658" y="258" width="22" height="6" rx="2" fill="#f9d8a7"/>
       <rect x="698" y="258" width="12" height="6" rx="2" fill="#f9d8a7" stroke="#0d1117" stroke-width="1.2"/>
-      <!-- Head & Ears -->
       <rect x="646" y="236" width="28" height="24" rx="6" fill="#ec9f4c" stroke="#0d1117" stroke-width="2"/>
       <polygon points="648,238 652,226 659,238" fill="#ec9f4c" stroke="#0d1117" stroke-width="1.8"/>
       <polygon points="661,238 668,226 672,238" fill="#ec9f4c" stroke="#0d1117" stroke-width="1.8"/>
       <polygon points="651,237 653,231 656,237" fill="#f7b29e"/>
       <polygon points="664,237 667,231 669,237" fill="#f7b29e"/>
-      <!-- Closed sleeping eyes & nose -->
       <rect x="651" y="248" width="5" height="2" fill="#3a2112"/>
       <rect x="663" y="248" width="5" height="2" fill="#3a2112"/>
       <rect x="658" y="251" width="3" height="2" fill="#f28b82"/>
-      <!-- Floating Zzz -->
       <g class="zzz-1">{z_big}</g>
       <g class="zzz-2">{z_small}</g>
     </g>
@@ -954,7 +905,6 @@ def build_about_svg(data: dict) -> str:
     repos_txt = f"{data['public_repos']} repository" if data["public_repos"] == 1 else f"{data['public_repos']} repositories"
     stars_txt = f"{data['total_stars']} star" if data["total_stars"] == 1 else f"{data['total_stars']} stars"
 
-    # Build 3 neatly spaced metadata pills dynamically
     pills = [
         ("followers", followers_txt),
         ("repos", repos_txt),
@@ -992,7 +942,6 @@ def build_about_svg(data: dict) -> str:
 
     kicker_svg = render_pixel_text("> ABOUT", x=28, y=24, pixel=2.0, gap=2.0, color="#3fb950", align="left")
 
-    # Crisp vector graduation cap for education line
     grad_cap = (
         '<g transform="translate(28, 110)">'
         '<polygon points="8,1 16,5 8,9 0,5" fill="#9aa4b2"/>'
@@ -1024,7 +973,6 @@ def build_about_svg(data: dict) -> str:
 
   <g>{kicker_svg}</g>
 
-  <!-- ACTIVE NOW status pill -->
   <rect x="698" y="18" width="114" height="24" rx="12" fill="#122b1e" stroke="#2ea043" stroke-width="1.2"/>
   <circle class="pulse-dot" cx="712" cy="30" r="3.6" fill="#3fb950"/>
   <text x="722" y="34" class="active-txt">ACTIVE NOW</text>
@@ -1036,7 +984,6 @@ def build_about_svg(data: dict) -> str:
 
   <g>{"".join(pill_svg)}</g>
 
-  <!-- Double-bordered live pixelated GitHub avatar -->
   <rect x="696" y="50" width="118" height="118" rx="4" fill="#f0f6fc"/>
   <rect x="699" y="53" width="112" height="112" rx="2" fill="#0a0d12"/>
   {avatar_block}
@@ -1229,7 +1176,6 @@ def build_activity_svg(data: dict) -> str:
                 f"<title>{esc(tip)}</title></rect>"
             )
 
-    # Less [][][][][] More legend
     legend_levels = [
         CONTRIB_COLORS["NONE"],
         CONTRIB_COLORS["FIRST_QUARTILE"],
@@ -1248,7 +1194,6 @@ def build_activity_svg(data: dict) -> str:
     yr_total = data["yearly_contributions"]
     yr_lbl = f"{yr_total} contribution" if yr_total == 1 else f"{yr_total} commits"
 
-    # Progress bar scaled smoothly toward a 365-commit yearly milestone
     bar_total_w = 290.0
     ratio = min(1.0, max(0.08, yr_total / 365.0)) if yr_total > 0 else 0.04
     bar_fill_w = bar_total_w * ratio
@@ -1274,15 +1219,12 @@ def build_activity_svg(data: dict) -> str:
     {"".join(cells)}
   </g>
 
-  <!-- Less / More Legend -->
   <text x="28" y="191.5" class="leg-txt">Less</text>
   {legend_boxes}
   <text x="146" y="191.5" class="leg-txt">More</text>
 
-  <!-- Subtle vertical divider -->
   <line x1="486" y1="52" x2="486" y2="196" stroke="#222b38" stroke-width="1.2"/>
 
-  <!-- Right-hand stats summary -->
   <text x="518" y="76" class="act-lbl">CURRENT STREAK:</text>
   <text x="808" y="76" text-anchor="end" class="act-val">{esc(cur_lbl)}</text>
 
@@ -1293,7 +1235,6 @@ def build_activity_svg(data: dict) -> str:
   <text x="518" y="148" class="act-lbl">THIS YEAR:</text>
   <text x="808" y="148" text-anchor="end" class="act-val">{esc(yr_lbl)}</text>
 
-  <!-- Yearly progress bar -->
   <rect x="518" y="170" width="{bar_total_w:.0f}" height="8" rx="4" fill="#1c2432"/>
   <rect x="518" y="170" width="{bar_fill_w:.1f}" height="8" rx="4" fill="url(#bar-grad)"/>
 </svg>
