@@ -103,8 +103,8 @@
     <g id="clock">
       <circle cx="732" cy="56" r="25" fill="#0a0d12"/>
       <circle cx="732" cy="56" r="21" fill="#f5ebd3"/>
-      <line x1="732" y1="56" x2="723.2" y2="51.2" stroke="#141820" stroke-width="3" stroke-linecap="round"/>
-      <line x1="732" y1="56" x2="727.4" y2="41.7" stroke="#141820" stroke-width="2.5" stroke-linecap="round"/>
+      <line x1="732" y1="56" x2="723.4" y2="50.9" stroke="#141820" stroke-width="3" stroke-linecap="round"/>
+      <line x1="732" y1="56" x2="733.6" y2="41.1" stroke="#141820" stroke-width="2.5" stroke-linecap="round"/>
     </g>
 
     <g id="shelves">
