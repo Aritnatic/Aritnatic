@@ -149,8 +149,8 @@
       <rect x="735" y="70" width="2" height="3" fill="#4a5568"/>
       <rect x="719" y="55" width="3" height="2" fill="#4a5568"/>
       <rect x="750" y="55" width="3" height="2" fill="#4a5568"/>
-      <line x1="736" y1="56" x2="728.7" y2="62.9" stroke="#1a202c" stroke-width="3" stroke-linecap="round"/>
-      <line x1="736" y1="56" x2="731.4" y2="70.3" stroke="#1a202c" stroke-width="2.2" stroke-linecap="round"/>
+      <line x1="736" y1="56" x2="741.9" y2="64.0" stroke="#1a202c" stroke-width="3" stroke-linecap="round"/>
+      <line x1="736" y1="56" x2="721.3" y2="52.9" stroke="#1a202c" stroke-width="2.2" stroke-linecap="round"/>
       <circle cx="736" cy="56" r="2.2" fill="#1a202c"/>
     </g>
 
